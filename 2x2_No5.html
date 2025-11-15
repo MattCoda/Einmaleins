@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kleines Einmaleins – Reihen Auswahl</title>
+<style>
+:root{
+  --bg:#fff7ed;--card:#ffffff;--accent:#ff6b6b;--accent2:#4ade80;--text:#18324a
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  background:linear-gradient(180deg,#fffbf6,#fff7ed);
+  color:var(--text);
+  min-height:100vh;display:flex;align-items:flex-start;justify-content:center;
+  padding:20px;gap:20px;
+}
+.wrap{width:100%;max-width:700px}
+.card{background:var(--card);border-radius:16px;padding:20px;
+box-shadow:0 10px 30px rgba(20,40,60,0.08)}
+h1{margin:0;font-size:22px}
+.intro{margin-top:6px;color:#6b7280}
+.startBtn{
+  background:linear-gradient(90deg,var(--accent),#ff9a9a);color:white;
+  border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:16px
+}
+.selectBox { margin-top:14px; }
+.rowsGrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(90px,1fr));
+  gap:8px;margin-top:10px
+}
+.rowsGrid label{
+  display:flex;gap:6px;align-items:center;
+  background:#fff;border:1px solid #eee;
+  padding:6px 8px;border-radius:8px;cursor:pointer;
+  user-select:none;
+}
+.gameArea{display:none;margin-top:18px}
+.questionBox{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  padding:18px;border-radius:12px;background:#fff;
+  border:2px dashed rgba(24,50,74,0.06);position:relative;
+}
+.pointsFly{
+  position:absolute;font-size:40px;font-weight:800;color:#16a34a;
+  opacity:0;transform:translate(-50%,-50%) scale(.4);
+  transition:all 1.5s ease;left:50%;top:50%;pointer-events:none;
+}
+.questionText{font-size:44px;font-weight:800;margin:6px}
+.hint{color:#6b7280;font-size:14px}
+.answerRow{display:flex;gap:10px;margin-top:12px;width:100%;max-width:420px}
+input.answer{
+  flex:1;padding:12px 14px;border-radius:10px;
+  border:2px solid rgba(24,50,74,0.06);font-size:20px
+}
+button.ok{
+  padding:12px 16px;border-radius:10px;border:none;
+  background:var(--accent2);color:white;font-weight:700;cursor:pointer;font-size:18px
+}
+.status{margin-top:12px;min-height:80px;text-align:center}
+.praise{font-size:20px;font-weight:700;color:#065f46}
+.wrongAnswer{font-size:28px;font-weight:900;color:#b91c1c;margin-top:8px}
+#pointBar{
+  position:absolute;left:-18px;top:0;width:14px;height:0%;
+  background:#4ade80;border-radius:10px;transition:height .5s ease;
+}
+.resultBox{
+  display:none;margin-top:16px;padding:16px;border-radius:12px;
+  background:linear-gradient(180deg,#fff,#f7fff4);
+  border:2px solid rgba(6,95,70,0.06)
+}
+#scoreboardPanel{
+  width:380px;min-width:300px;background:#ffffff;border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.05);padding:16px;align-self:flex-start
+}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid #eee;padding:6px;text-align:left;font-size:14px}
+th{background:#f8fafc}
+tr.gold td{background:#fff8dc;font-weight:700}
+tr.silver td{background:#f0f0f0;font-weight:700}
+tr.bronze td{background:#f8e0c0;font-weight:700}
+.placeholder{color:#9ca3af;font-style:italic}
+#countdown{
+  display:none;font-size:72px;font-weight:800;text-align:center;margin-top:18px;color:#0f172a;
+  transform:scale(1);transition:transform .18s ease;
+}
+@media (max-width:900px){
+  body{flex-direction:column;align-items:center}
+  #scoreboardPanel{width:100%;max-width:500px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Kleines Einmaleins – Auswahl</h1>
+
+    <!-- Regel-Fenster -->
+    <div class="intro" style="
+        margin-bottom:16px;
+        padding:16px;
+        background: linear-gradient(180deg,#fffde7,#fffbf6);
+        border:1px solid #f0e6d6;
+        border-radius:12px;
+        box-shadow:0 6px 12px rgba(0,0,0,0.08);
+    ">
+      <div style="font-size:18px; font-weight:700; margin-bottom:6px;">
+        🎯 Regeln:
+      </div>
+      <div style="font-size:14px; line-height:1.5;">
+        Beantworte 10 Rechenaufgaben. Bei einer richtigen Antwort bekommst du maximal 10 und minimal 2 Punkte. Hierbei zählt die Schnelligkeit. Wenn du alle 10 Fragen richtig hast, kannst du noch 5 Bonuspunkte bekommen.
+      </div>
+    </div>
+
+    <div class="intro">Wähle die Reihen, die du üben möchtest.</div>
+
+    <div class="selectBox" id="selectBox">
+      <div class="rowsGrid">
+        <script>
+          document.write(
+            Array.from({length:10}, (_,i)=>i+1).map(n =>
+              `<label><input type="checkbox" class="rowCheck" value="${n}">${n}er</label>`
+            ).join("")
+          );
+        </script>
+      </div>
+      <button id="startSelectedBtn" class="startBtn" style="margin-top:14px">Spiel starten</button>
+      <div id="selectionWarn" style="color:#b91c1c;font-weight:600;margin-top:8px;"></div>
+    </div>
+
+    <div id="countdown">3</div>
+
+    <div class="gameArea" id="gameArea">
+      <div class="questionBox">
+        <div id="pointBar"></div>
+        <div class="hint">Aufgabe <span id="currentNo">0</span> von 10</div>
+        <div class="questionText" id="question">—</div>
+        <div class="answerRow">
+          <input type="number" id="answer" class="answer" placeholder="Deine Antwort" inputmode="numeric">
+          <button id="submitBtn" class="ok">OK</button>
+        </div>
+        <div class="status" id="status"></div>
+        <div class="pointsFly" id="pointsFly">+10</div>
+      </div>
+      <div class="footerStats">
+        Punkte: <strong id="score">0</strong> — Richtig: <strong id="correct">0</strong> —
+        Falsch: <strong id="wrong">0</strong>
+      </div>
+      <div class="resultBox" id="resultBox">
+        <h2 id="resultTitle">Super!</h2>
+        <div id="resultText"></div>
+        <input type="text" id="playerName" maxlength="20" placeholder="Dein Name">
+        <button id="saveScore" class="ok">Speichern</button>
+        <button id="playAgain" class="startBtn" style="margin-top:12px">Noch einmal</button>
+      </div>
+    </div>
+
+    <audio id="soundCorrect" src="correct.ogg" preload="auto"></audio>
+    <audio id="soundWrong" src="incorrect.ogg" preload="auto"></audio>
+    <audio id="soundFanfare" src="fanfare.ogg" preload="auto"></audio>
+  </div>
+</div>
+
+<div id="scoreboardPanel">
+  <h3>🏆 Highscore</h3>
+  <div id="scoreboard"></div>
+  <button id="resetScores" class="startBtn" style="margin-top:12px;background:#777">Löschen</button>
+</div>
+
+<script>
+const rowChecks = document.querySelectorAll(".rowCheck");
+const startSelectedBtn = document.getElementById("startSelectedBtn");
+const selectBox = document.getElementById("selectBox");
+const selectionWarn = document.getElementById("selectionWarn");
+const countdownEl = document.getElementById("countdown");
+
+const gameArea = document.getElementById("gameArea");
+const questionEl = document.getElementById("question");
+const answerEl = document.getElementById("answer");
+const submitBtn = document.getElementById("submitBtn");
+const statusEl = document.getElementById("status");
+const currentNoEl = document.getElementById("currentNo");
+const scoreEl = document.getElementById("score");
+const correctEl = document.getElementById("correct");
+const wrongEl = document.getElementById("wrong");
+const resultBox = document.getElementById("resultBox");
+const resultTitle = document.getElementById("resultTitle");
+const resultText = document.getElementById("resultText");
+const playAgainBtn = document.getElementById("playAgain");
+const playerNameInput = document.getElementById("playerName");
+const saveScoreBtn = document.getElementById("saveScore");
+const pointFly = document.getElementById("pointsFly");
+const pointBar = document.getElementById("pointBar");
+
+const soundCorrect = document.getElementById("soundCorrect");
+const soundWrong = document.getElementById("soundWrong");
+const soundFanfare = document.getElementById("soundFanfare");
+
+let state={};
+
+function resetState(){state={score:0,correct:0,wrong:0,total:10,current:0,rows:[],startTime:0};}
+
+function startCountdown(callback){
+  countdownEl.style.display="block";
+  let count=3;
+  countdownEl.textContent=count;
+  const iv=setInterval(()=>{
+    count--;
+    if(count>0){
+      countdownEl.style.transform="scale(1.2)";
+      void countdownEl.offsetWidth;
+      countdownEl.textContent=count;
+      setTimeout(()=>countdownEl.style.transform="scale(1)",140);
+    }else{
+      clearInterval(iv);
+      countdownEl.textContent="Los!";
+      countdownEl.style.transform="scale(1.2)";
+      setTimeout(()=>{
+        countdownEl.style.display="none";
+        countdownEl.style.transform="scale(1)";
+        callback();
+      },600);
+    }
+  },1000);
+}
+
+function nextQuestion(){
+  if(state.current>=state.total){endGame();return;}
+  state.current++;
+  currentNoEl.textContent=state.current;
+  statusEl.innerHTML="";
+  const row=state.rows[Math.floor(Math.random()*state.rows.length)];
+  const b=Math.floor(Math.random()*10)+1;
+  state.currentQ={a:row,b,ans:row*b};
+  questionEl.textContent=`${row} × ${b} = ?`;
+  answerEl.value="";answerEl.disabled=false;submitBtn.disabled=false;answerEl.focus();
+  state.startTime=Date.now();
+}
+
+function calcPoints(){const s=(Date.now()-state.startTime)/1000;return Math.max(11-Math.floor(s),2);}
+function updatePointBar(){const pct=Math.min(state.score/(state.total*11)*100,100);pointBar.style.height=pct+"%";}
+
+function flyPoints(p){
+  pointFly.textContent="+"+p;
+  pointFly.style.opacity=1;
+  pointFly.style.transform="translate(-50%,-50%) scale(1.4)";
+  // Animation dauert 1,5s
+  setTimeout(()=>{
+    pointFly.style.opacity=0;
+    pointFly.style.transform="translate(-50%,-50%) scale(.4)";
+    nextQuestion();
+  },1500);
+}
+
+function markAnswer(){
+  const v=answerEl.value.trim();
+  if(!v){statusEl.textContent="Bitte Zahl eingeben.";return;}
+  const n=Number(v);
+  answerEl.disabled=true;submitBtn.disabled=true;
+  if(n===state.currentQ.ans){
+    const pts=calcPoints();state.score+=pts;state.correct++;
+    scoreEl.textContent=state.score; correctEl.textContent=state.correct;
+    statusEl.innerHTML=`<div class="praise">Richtig! 🎉</div><div>+${pts} Punkte</div>`;
+    updatePointBar();
+    soundCorrect.play().catch(()=>{});
+    flyPoints(pts);
+  } else {
+    state.wrong++; wrongEl.textContent=state.wrong;
+    statusEl.innerHTML=`<div class="wrongAnswer">Richtig wäre: ${state.currentQ.ans}</div>`;
+    soundWrong.play().catch(()=>{});
+    setTimeout(nextQuestion,1200);
+  }
+}
+
+submitBtn.addEventListener("click",markAnswer);
+answerEl.addEventListener("keydown",e=>{if(e.key==="Enter") markAnswer();});
+
+function endGame(){
+  resultBox.style.display="block";
+  const perfect=state.correct===state.total;
+  if(perfect){state.score+=5;soundFanfare.play().catch(()=>{});updatePointBar();}
+  resultTitle.textContent=perfect?"Perfekt! 🎉":"Geschafft!";
+  resultText.innerHTML=`Richtig: ${state.correct} von ${state.total}<br>Punkte: ${state.score}`;
+  saveScoreBtn.disabled=false;playerNameInput.disabled=false;playerNameInput.focus();
+}
+
+startSelectedBtn.addEventListener("click",()=>{
+  const selected=[...rowChecks].filter(c=>c.checked).map(c=>Number(c.value));
+  if(!selected.length){selectionWarn.textContent="Bitte mindestens eine Reihe wählen.";return;}
+  selectionWarn.textContent="";
+  resetState();state.rows=selected;selectBox.style.display="none";countdownEl.style.display="block";
+  startCountdown(()=>{gameArea.style.display="block";nextQuestion();});
+});
+
+/* Highscore mit Reihen */
+const scoreboardEl=document.getElementById("scoreboard");
+const resetScoresBtn=document.getElementById("resetScores");
+function saveScore(name,score){
+  const key="einmaleins_reihen_scores";
+  const board=JSON.parse(localStorage.getItem(key)||"[]");
+  board.push({name,score,rows:state.rows.join(","),dt:new Date().toLocaleString()});
+  board.sort((a,b)=>b.score-a.score);
+  localStorage.setItem(key,JSON.stringify(board.slice(0,10)));
+  renderScores();
+}
+function renderScores(){
+  const board=JSON.parse(localStorage.getItem("einmaleins_reihen_scores")||"[]");
+  let html=`<table><tr><th>#</th><th>Name</th><th>Punkte</th><th>Reihen</th><th>Datum</th></tr>`;
+  for(let i=0;i<10;i++){
+    const e=board[i];let cls=i===0?"gold":i===1?"silver":i===2?"bronze":"";
+    if(e) html+=`<tr class="${cls}"><td>${i+1}</td><td>${e.name}</td><td>${e.score}</td><td>${e.rows}</td><td>${e.dt}</td></tr>`;
+    else html+=`<tr><td>${i+1}</td><td class="placeholder">—</td><td class="placeholder">—</td><td class="placeholder">—</td><td class="placeholder">—</td></tr>`;
+  }
+  html+="</table>";scoreboardEl.innerHTML=html;
+}
+renderScores();
+saveScoreBtn.addEventListener("click",()=>{const name=playerNameInput.value.trim()||"Unbekannt";saveScore(name,state.score);saveScoreBtn.disabled=true;playerNameInput.disabled=true;});
+resetScoresBtn.addEventListener("click",()=>{if(confirm("Highscores wirklich löschen?")){localStorage.removeItem("einmaleins_reihen_scores");renderScores();}});
+playAgainBtn.addEventListener("click",()=>location.reload());
+</script>
+</body>
+</html>
